@@ -285,6 +285,8 @@ const reloadingTokens = ref(false)
 // bumped on every change of a list, so a retry that started before the change can't overwrite it
 let sessionsVersion = 0
 let tokensVersion = 0
+// a sessions reload was asked for while one was running, e.g. after a password change
+let sessionsReloadPending = false
 
 const passwordForm = reactive({
   newPassword: '',
@@ -342,8 +344,12 @@ async function loadUserData() {
 
 // The retries load only the list that failed, so role checkboxes changed meanwhile are kept. Only one retry per list
 // runs at a time, and its answer is dropped when the list changed meanwhile, e.g. because a session was revoked.
+// A sessions reload asked for while one runs is done once that one has ended, as its answer may be dropped.
 async function reloadSessions() {
-  if (reloadingSessions.value) return
+  if (reloadingSessions.value) {
+    sessionsReloadPending = true
+    return
+  }
   reloadingSessions.value = true
   const version = sessionsVersion
   try {
@@ -352,9 +358,17 @@ async function reloadSessions() {
     setSessions((response.data as UserSessionDTO[]) || [])
     sessionsFailed.value = false
   } catch {
-    if (version === sessionsVersion) showToast(t('userDetail.sessions.error'))
+    if (version === sessionsVersion) {
+      // keep the Retry, an empty list would look like the user has no sessions
+      sessionsFailed.value = true
+      showToast(t('userDetail.sessions.error'))
+    }
   } finally {
     reloadingSessions.value = false
+    if (sessionsReloadPending) {
+      sessionsReloadPending = false
+      void reloadSessions()
+    }
   }
 }
 

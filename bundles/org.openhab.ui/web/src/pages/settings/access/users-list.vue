@@ -3,8 +3,8 @@
     <f7-navbar>
       <oh-nav-content
         :title="t('users.title')"
-        back-link="Security"
-        back-link-url="/security/"
+        :back-link="$t('settings.access.title')"
+        back-link-url="/settings/access/"
         :f7router
         :actions="[
           {
@@ -82,7 +82,7 @@
             @click.ctrl="ctrlClick($event, user)"
             @click.meta="ctrlClick($event, user)"
             @click.exact="click($event, user)"
-            :link="`/security/users/${encodeURIComponent(user.name)}`"
+            :link="`/settings/access/users/${encodeURIComponent(user.name)}`"
             :title="user.name"
             :after="user.roles.join(', ')">
           </f7-list-item>
@@ -220,7 +220,7 @@ function click(event: Event, user: UserDTO) {
   if (showCheckboxes.value) {
     toggleItemCheck(user.name)
   } else {
-    props.f7router.navigate(`/security/users/${encodeURIComponent(user.name)}`)
+    props.f7router.navigate(`/settings/access/users/${encodeURIComponent(user.name)}`)
   }
 }
 

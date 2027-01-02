@@ -3,8 +3,8 @@
     <f7-navbar>
       <oh-nav-content
         :title="t('tokens.title')"
-        back-link="Security"
-        back-link-url="/security/"
+        :back-link="$t('settings.access.title')"
+        back-link-url="/settings/access/"
         :f7router
         :actions="[
           {

@@ -1,7 +1,7 @@
 <template>
   <f7-page class="user-detail-page" @page:afterin="loadUserData">
     <f7-navbar no-shadow no-hairline class="user-detail-navbar">
-      <oh-nav-content :title="t('users.title')" back-link="Users" back-link-url="/security/users/" :f7router />
+      <oh-nav-content :title="t('users.title')" :back-link="$t('settings.access.title')" back-link-url="/settings/access/" :f7router />
       <f7-subnavbar sliding class="user-detail-header">
         <div class="user-detail-icon">
           <f7-icon
@@ -237,7 +237,7 @@ import { client } from '@/api/client.gen'
 import { showToast, showConfirmDialog } from '@/js/dialog-promises'
 import { useRuntimeStore } from '@/js/stores/useRuntimeStore'
 import { useUserStore } from '@/js/stores/useUserStore'
-import { serverErrorMessage } from '../error-message'
+import { serverErrorMessage } from './error-message'
 
 interface UserDTO {
   name: string
@@ -518,7 +518,7 @@ async function deleteUser() {
       path: { userId: props.userId }
     })
     showToast(t('users.delete.success'))
-    props.f7router.navigate('/security/users/', { reloadCurrent: true, clearPreviousHistory: false })
+    props.f7router.navigate('/settings/access/', { reloadCurrent: true, clearPreviousHistory: false })
   } catch (error) {
     // e.g. "Cannot delete your own account." or "At least one administrator is required."
     showToast(await serverErrorMessage(error, t('users.error.generic')))

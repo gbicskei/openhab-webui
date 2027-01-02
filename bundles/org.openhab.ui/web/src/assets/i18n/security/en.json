@@ -1,12 +1,4 @@
 {
-  "security.title": "Security",
-  "security.groups.accessControl": "Access Control",
-  "security.users.title": "Users",
-  "security.users.footer": "Manage user accounts and roles",
-  "security.sessions.title": "Sessions",
-  "security.sessions.footer": "Monitor and revoke active sessions",
-  "security.tokens.title": "API Tokens",
-  "security.tokens.footer": "Monitor and revoke API tokens",
   "users.title": "Users",
   "users.createUser": "Create User",
   "users.editRoles": "Edit Roles",

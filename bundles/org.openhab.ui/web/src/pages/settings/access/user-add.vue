@@ -77,7 +77,7 @@ import { useI18n } from 'vue-i18n'
 import { loadLocaleMessages } from '@/js/i18n'
 import { client } from '@/api/client.gen'
 import { ApiError } from '@/js/hey-api'
-import { serverErrorMessage } from '../error-message'
+import { serverErrorMessage } from './error-message'
 import { showToast } from '@/js/dialog-promises'
 
 // --- Defines ---
@@ -188,7 +188,7 @@ async function createUser() {
       }
     })
     showToast(t('users.create.success'))
-    props.f7router.navigate(`/security/users/${encodeURIComponent(name)}`, { reloadCurrent: false })
+    props.f7router.navigate(`/settings/access/users/${encodeURIComponent(name)}`, { reloadCurrent: false })
   } catch (error) {
     if (error instanceof ApiError && error.response.status === 409) {
       showToast(t('users.error.conflict'))

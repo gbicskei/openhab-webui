@@ -75,12 +75,11 @@ const LogViewerPage = () => import('@/pages/developer/log-viewer/log-viewer-page
 
 const SetupWizardPage = () => import('@/pages/wizards/setup-wizard.vue')
 
-const SecurityMenuPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/security-menu.vue')
-const UsersListPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/users/users-list.vue')
-const UserAddPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/users/user-add.vue')
-const UserDetailPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/users/user-detail.vue')
-const SessionsListPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/sessions/sessions-list.vue')
-const TokensListPage = () => import(/* webpackChunkName: "admin-security" */ '@/pages/security/tokens/tokens-list.vue')
+const AccessUsersListPage = () => import(/* webpackChunkName: "admin-access" */ '@/pages/settings/access/users-list.vue')
+const AccessUserAddPage = () => import(/* webpackChunkName: "admin-access" */ '@/pages/settings/access/user-add.vue')
+const AccessUserDetailPage = () => import(/* webpackChunkName: "admin-access" */ '@/pages/settings/access/user-detail.vue')
+const AccessSessionsListPage = () => import(/* webpackChunkName: "admin-access" */ '@/pages/settings/access/sessions-list.vue')
+const AccessTokensListPage = () => import(/* webpackChunkName: "admin-access" */ '@/pages/settings/access/tokens-list.vue')
 
 const checkDirtyBeforeLeave = async function ({ router, to, from, resolve, reject }) {
   // Check if not navigating to a sub-path of current path
@@ -254,6 +253,33 @@ export default [
     async: loadAsync(SettingsMenuPage),
     // keepAlive: true, // keepAlive is not supported for async routes
     routes: [
+      {
+        path: 'access/',
+        beforeEnter: [enforceAdminForRoute],
+        async: loadAsync(AccessUsersListPage),
+        routes: [
+          {
+            path: 'add',
+            beforeEnter: [enforceAdminForRoute],
+            async: loadAsync(AccessUserAddPage)
+          },
+          {
+            path: 'users/:userId',
+            beforeEnter: [enforceAdminForRoute],
+            async: loadAsync(AccessUserDetailPage)
+          },
+          {
+            path: 'sessions/',
+            beforeEnter: [enforceAdminForRoute],
+            async: loadAsync(AccessSessionsListPage)
+          },
+          {
+            path: 'tokens/',
+            beforeEnter: [enforceAdminForRoute],
+            async: loadAsync(AccessTokensListPage)
+          }
+        ]
+      },
       {
         path: 'items/',
         beforeEnter: [enforceAdminForRoute],
@@ -578,40 +604,6 @@ export default [
         path: ':section/:addonId',
         beforeEnter: [enforceAdminForRoute],
         async: loadAsync(AddonDetailsPage)
-      }
-    ]
-  },
-  {
-    path: '/security/',
-    beforeEnter: [enforceAdminForRoute],
-    async: loadAsync(SecurityMenuPage),
-    routes: [
-      {
-        path: 'users/',
-        beforeEnter: [enforceAdminForRoute],
-        async: loadAsync(UsersListPage),
-        routes: [
-          {
-            path: 'add',
-            beforeEnter: [enforceAdminForRoute],
-            async: loadAsync(UserAddPage)
-          },
-          {
-            path: ':userId',
-            beforeEnter: [enforceAdminForRoute],
-            async: loadAsync(UserDetailPage)
-          }
-        ]
-      },
-      {
-        path: 'sessions/',
-        beforeEnter: [enforceAdminForRoute],
-        async: loadAsync(SessionsListPage)
-      },
-      {
-        path: 'tokens/',
-        beforeEnter: [enforceAdminForRoute],
-        async: loadAsync(TokensListPage)
       }
     ]
   },

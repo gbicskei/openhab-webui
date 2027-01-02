@@ -25,6 +25,9 @@
               <f7-list-button color="theme-alt" :external="true" href="/changePassword">
                 {{ t('profile.changePassword') }}
               </f7-list-button>
+              <f7-list-button v-if="userStore.isAdmin()" color="theme-alt" @click="f7router.navigate('/settings/access/')">
+                {{ t('profile.manageUsers') }}
+              </f7-list-button>
             </f7-list>
           </group-box>
         </f7-col>

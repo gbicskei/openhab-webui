@@ -1,6 +1,7 @@
 {
   "profile.title": "Your Profile",
   "profile.changePassword": "Change your password",
+  "profile.manageUsers": "Manage users and access",
   "profile.sessions": "Sessions",
   "profile.sessions.header": "Note: even if you delete a session, it might still remain active until all valid access tokens expire.",
   "profile.sessions.signOut": "Sign out of this session",

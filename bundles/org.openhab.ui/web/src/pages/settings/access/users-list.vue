@@ -1,15 +1,15 @@
 <template>
-  <f7-page class="users-list-page" @page:afterin="loadUsers">
+  <f7-page class="access-page" @page:afterin="loadUsers">
     <f7-navbar>
       <oh-nav-content
-        :title="t('users.title')"
-        :back-link="$t('settings.access.title')"
-        back-link-url="/settings/access/"
+        :title="$t('settings.access.title')"
+        :back-link="$t('sidebar.settings')"
+        back-link-url="/settings/"
         :f7router
         :actions="[
           {
             id: 'select',
-            label: showCheckboxes ? 'Done' : 'Select',
+            label: showCheckboxes ? $t('dialogs.done') : t('access.select'),
             icon: { md: 'material:done_all' },
             run: () => toggleCheck()
           }
@@ -20,7 +20,7 @@
           :custom-search="true"
           @searchbar:search="onSearch"
           @searchbar:clear="onSearchClear"
-          placeholder="Search users"
+          :placeholder="t('users.search')"
           :disable-button="!theme.aurora" />
       </f7-subnavbar>
     </f7-navbar>
@@ -34,72 +34,82 @@
           icon-ios="f7:trash"
           icon-aurora="f7:trash"
           @click="removeSelected">
-          Remove
+          {{ t('access.remove') }}
         </f7-link>
       </div>
       <f7-link v-if="theme.md" icon-md="material:close" icon-color="white" @click="toggleCheck()" />
-      <div v-if="theme.md" class="title">{{ selection.length }} selected</div>
+      <div v-if="theme.md" class="title">{{ t('access.selected', { count: selection.length }) }}</div>
       <div v-if="theme.md && selection.length > 0" class="right">
         <f7-link icon-md="material:delete" icon-color="white" @click="removeSelected" />
       </div>
     </f7-toolbar>
 
     <f7-block class="block-narrow">
-      <!-- Skeleton loading -->
-      <f7-col v-if="!ready">
-        <f7-block-title>&nbsp;Loading...</f7-block-title>
-        <f7-list>
-          <f7-list-item
-            v-for="n in 5"
-            :key="n"
-            :class="'skeleton-text skeleton-effect-blink'"
-            title="Username placeholder"
-            subtitle="user, administrator" />
-        </f7-list>
-      </f7-col>
-
-      <f7-col v-show="ready">
-        <f7-block-title class="no-margin-top">
-          <span>{{ listTitle }}</span>
-          <template v-if="showCheckboxes && filteredUsers.length">
-            -
-            <f7-link @click="selectDeselectAll" :text="allSelected ? 'Deselect all' : 'Select all'" />
+      <f7-col>
+        <group-box :title="t('users.title')" :description="t('users.description')">
+          <template v-if="showCheckboxes && filteredUsers.length" #after-title>
+            <f7-link @click="selectDeselectAll" :text="allSelected ? t('access.deselectAll') : t('access.selectAll')" />
           </template>
-        </f7-block-title>
+          <f7-list media-list class="access-users">
+            <template v-if="!ready">
+              <f7-list-item
+                v-for="n in 3"
+                :key="n"
+                media-item
+                class="skeleton-text skeleton-effect-blink"
+                title="Name"
+                footer="What is allowed" />
+            </template>
+            <template v-else>
+              <f7-list-item
+                v-for="user in filteredUsers"
+                :key="user.name"
+                media-item
+                :checkbox="showCheckboxes"
+                :checked="isChecked(user.name) ? true : null"
+                prevent-router
+                @click.ctrl="ctrlClick(user)"
+                @click.meta="ctrlClick(user)"
+                @click.exact="click(user)"
+                :link="`/settings/access/users/${encodeURIComponent(user.name)}`"
+                :title="user.name"
+                :footer="describeAccess(user)">
+                <template #media>
+                  <f7-icon :f7="iconOf(user).icon" :color="iconOf(user).color" size="28" />
+                </template>
+                <template #after>
+                  <f7-badge v-if="user.name === userStore.user?.name">{{ t('users.you') }}</f7-badge>
+                </template>
+              </f7-list-item>
+              <f7-list-item v-if="searchQuery && !filteredUsers.length" media-item :title="$t('dialogs.search.nothingFound')" />
+              <f7-list-item
+                v-if="!showCheckboxes && !searchQuery"
+                media-item
+                link="/settings/access/add"
+                no-chevron
+                :subtitle="t('users.add')">
+                <template #media>
+                  <f7-icon color="green" aurora="f7:plus_circle_fill" ios="f7:plus_circle_fill" md="material:control_point" size="28" />
+                </template>
+              </f7-list-item>
+            </template>
+          </f7-list>
+        </group-box>
 
-        <f7-list v-if="filteredUsers.length === 0 && searchQuery" class="searchbar-not-found">
-          <f7-list-item title="Nothing found" />
-        </f7-list>
-
-        <f7-list v-show="filteredUsers.length > 0" media-list class="users-list">
-          <f7-list-item
-            v-for="user in filteredUsers"
-            :key="user.name"
-            media-item
-            :checkbox="showCheckboxes"
-            :checked="isChecked(user.name) ? true : null"
-            prevent-router
-            @click.ctrl="ctrlClick($event, user)"
-            @click.meta="ctrlClick($event, user)"
-            @click.exact="click($event, user)"
-            :link="`/settings/access/users/${encodeURIComponent(user.name)}`"
-            :title="user.name"
-            :after="user.roles.join(', ')">
-          </f7-list-item>
-        </f7-list>
+        <group-box v-show="!showCheckboxes" :title="t('access.more')">
+          <f7-list media-list>
+            <f7-list-item media-item link="/settings/access/sessions/" :title="t('sessions.title')" :footer="t('sessions.description')">
+              <template #media><f7-icon f7="device_laptop" color="gray" /></template>
+            </f7-list-item>
+            <f7-list-item media-item link="/settings/access/tokens/" :title="t('tokens.title')" :footer="t('tokens.description')">
+              <template #media><f7-icon f7="lock_shield" color="gray" /></template>
+            </f7-list-item>
+          </f7-list>
+        </group-box>
       </f7-col>
     </f7-block>
-
-    <!-- FAB for creating new user -->
-    <template #fixed>
-      <f7-fab v-show="ready && !showCheckboxes" position="right-bottom" color="blue" href="add">
-        <f7-icon ios="f7:plus" md="material:add" aurora="f7:plus" />
-      </f7-fab>
-    </template>
   </f7-page>
 </template>
-
-<style lang="stylus"></style>
 
 <script setup lang="ts">
 // --- Constants/Store/Types ---
@@ -110,6 +120,7 @@ import { useI18n } from 'vue-i18n'
 import { loadLocaleMessages } from '@/js/i18n'
 import { client } from '@/api/client.gen'
 import { showToast } from '@/js/dialog-promises'
+import { useUserStore } from '@/js/stores/useUserStore'
 
 interface UserDTO {
   name: string
@@ -122,6 +133,7 @@ const props = defineProps<{
 }>()
 
 // --- Composables ---
+const userStore = useUserStore()
 const { t, mergeLocaleMessage } = useI18n({ useScope: 'local' })
 loadLocaleMessages('security', mergeLocaleMessage)
 
@@ -139,7 +151,7 @@ let reloadRequested = false
 const filteredUsers = computed(() => {
   if (!searchQuery.value) return users.value
   const query = searchQuery.value.toLowerCase()
-  return users.value.filter((user) => user.name.toLowerCase().includes(query) || user.roles.join(', ').toLowerCase().includes(query))
+  return users.value.filter((user) => user.name.toLowerCase().includes(query) || describeAccess(user).toLowerCase().includes(query))
 })
 
 const allSelected = computed(() => {
@@ -150,20 +162,18 @@ const selection = computed(() => {
   return filteredUsers.value.map((u) => u.name).filter((name) => selectedItems.value.includes(name))
 })
 
-const listTitle = computed(() => {
-  let title = `${filteredUsers.value.length}`
-  if (searchQuery.value) {
-    title += ` of ${users.value.length} users found`
-  } else {
-    title += ' users'
-  }
-  if (selection.value.length > 0) {
-    title += `, ${selection.value.length} selected`
-  }
-  return title
-})
-
 // --- Methods ---
+function iconOf({ roles }: UserDTO) {
+  if (roles.includes('administrator')) return { icon: 'wrench_fill', color: 'orange' }
+  return roles.includes('user') ? { icon: 'house_fill', color: 'blue' } : { icon: 'person_fill', color: 'gray' }
+}
+
+function describeAccess({ roles }: UserDTO) {
+  if (roles.includes('administrator')) return t('users.access.administrator')
+  if (roles.includes('user')) return t('users.access.user')
+  return roles.length ? t('users.access.roles', { roles: roles.join(', ') }) : t('users.access.none')
+}
+
 async function loadUsers() {
   if (loading.value) {
     // load again once the running request is done, e.g. after users were deleted
@@ -216,7 +226,7 @@ function selectDeselectAll() {
   }
 }
 
-function click(event: Event, user: UserDTO) {
+function click(user: UserDTO) {
   if (showCheckboxes.value) {
     toggleItemCheck(user.name)
   } else {
@@ -224,7 +234,7 @@ function click(event: Event, user: UserDTO) {
   }
 }
 
-function ctrlClick(event: Event, user: UserDTO) {
+function ctrlClick(user: UserDTO) {
   toggleItemCheck(user.name)
   if (!selectedItems.value.length) showCheckboxes.value = false
 }
@@ -239,13 +249,13 @@ function toggleItemCheck(name: string) {
 }
 
 function removeSelected() {
-  f7.dialog.confirm(`Remove ${selection.value.length} selected user(s)?`, 'Remove Users', () => {
+  f7.dialog.confirm(t('users.remove.confirm', selection.value.length), t('users.title'), () => {
     doRemoveSelected()
   })
 }
 
 async function doRemoveSelected() {
-  const dialog = f7.dialog.progress('Deleting Users...')
+  const dialog = f7.dialog.progress(t('users.remove.progress'))
   let failed = 0
 
   for (const name of selection.value) {
@@ -258,7 +268,7 @@ async function doRemoveSelected() {
 
   dialog.close()
   if (failed > 0) {
-    showToast(`${failed} user(s) could not be deleted`)
+    showToast(t('users.remove.failed', failed))
   } else {
     showToast(t('users.delete.success'))
   }

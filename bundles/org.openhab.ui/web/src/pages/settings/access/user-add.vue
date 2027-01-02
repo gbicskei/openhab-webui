@@ -1,7 +1,12 @@
 <template>
   <f7-page class="user-add-page">
     <f7-navbar>
-      <oh-nav-content title="Create User" back-link="Cancel" save-link="Create" @save="createUser()" :f7router />
+      <oh-nav-content
+        :title="t('users.createUser')"
+        :back-link="$t('dialogs.cancel')"
+        :save-link="$t('dialogs.create')"
+        @save="createUser()"
+        :f7router />
     </f7-navbar>
 
     <f7-block class="block-narrow">
@@ -60,9 +65,9 @@
 
         <div class="display-flex justify-content-center">
           <f7-button style="width: 150px" class="margin-horizontal" color="blue" raised fill :disabled="!formValid" @click="createUser">
-            Create
+            {{ $t('dialogs.create') }}
           </f7-button>
-          <f7-button text="Cancel" color="blue" @click="f7router.back()" />
+          <f7-button :text="$t('dialogs.cancel')" color="blue" @click="f7router.back()" />
         </div>
       </f7-col>
     </f7-block>

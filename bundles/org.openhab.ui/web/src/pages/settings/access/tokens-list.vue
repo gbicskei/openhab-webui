@@ -9,7 +9,7 @@
         :actions="[
           {
             id: 'select',
-            label: showCheckboxes ? 'Done' : 'Select',
+            label: showCheckboxes ? $t('dialogs.done') : t('access.select'),
             icon: { md: 'material:done_all' },
             run: () => toggleCheck()
           }
@@ -34,11 +34,11 @@
           icon-ios="f7:trash"
           icon-aurora="f7:trash"
           @click="revokeSelected">
-          Revoke
+          {{ t('access.revoke') }}
         </f7-link>
       </div>
       <f7-link v-if="theme.md" icon-md="material:close" icon-color="white" @click="toggleCheck()" />
-      <div v-if="theme.md" class="title">{{ selection.length }} selected</div>
+      <div v-if="theme.md" class="title">{{ t('access.selected', { count: selection.length }) }}</div>
       <div v-if="theme.md && selection.length > 0" class="right">
         <f7-link icon-md="material:delete" icon-color="white" @click="revokeSelected" />
       </div>
@@ -47,7 +47,7 @@
     <f7-block class="block-narrow">
       <!-- Skeleton loading -->
       <f7-col v-if="!ready">
-        <f7-block-title>&nbsp;Loading...</f7-block-title>
+        <f7-block-title>&nbsp;{{ t('access.loading') }}</f7-block-title>
         <f7-list>
           <f7-list-item
             v-for="n in 5"
@@ -64,7 +64,7 @@
           <span>{{ listTitle }}</span>
           <template v-if="showCheckboxes && tokens.length">
             -
-            <f7-link @click="selectDeselectAll" :text="allSelected ? 'Deselect all' : 'Select all'" />
+            <f7-link @click="selectDeselectAll" :text="allSelected ? t('access.deselectAll') : t('access.selectAll')" />
           </template>
         </f7-block-title>
 
@@ -91,7 +91,7 @@
             @change="toggleItemCheck(token)"
             :title="token.name"
             :subtitle="t('tokens.sort.created') + ': ' + formatDate(token.createdTime)"
-            :text="token.scope ? 'Scope: ' + token.scope : 'Scope: (all)'"
+            :text="t('access.scope', { scope: token.scope || t('access.scope.all') })"
             :after="token.user">
             <template v-if="!showCheckboxes" #media>
               <f7-link
@@ -105,7 +105,7 @@
               <f7-swipeout-button
                 @click="revokeTokenSwipeout($event, token)"
                 style="background-color: var(--f7-swipeout-delete-button-bg-color)">
-                Revoke
+                {{ t('access.revoke') }}
               </f7-swipeout-button>
             </f7-swipeout-actions>
           </f7-list-item>
@@ -168,14 +168,14 @@ const selection = computed(() => {
 })
 
 const listTitle = computed(() => {
-  let title = `${tokens.value.length} tokens`
+  const title = [t('tokens.count', tokens.value.length)]
   if (filterUser.value.trim()) {
-    title += ` for "${filterUser.value.trim()}"`
+    title.push(t('access.forUser', { user: filterUser.value.trim() }))
   }
   if (selection.value.length > 0) {
-    title += `, ${selection.value.length} selected`
+    title.push(t('access.selected', { count: selection.value.length }))
   }
-  return title
+  return title.join(', ')
 })
 
 // --- Methods ---
@@ -287,7 +287,7 @@ function toggleItemCheck(token: AdminTokenDTO) {
 }
 
 function revokeSelected() {
-  f7.dialog.confirm(`Revoke ${selection.value.length} selected token(s)?`, t('tokens.title'), () => {
+  f7.dialog.confirm(t('tokens.revoke.confirm', selection.value.length), t('tokens.title'), () => {
     doRevokeSelected()
   })
 }
@@ -335,7 +335,7 @@ function revokeTokenSwipeout(ev: Event, token: AdminTokenDTO) {
 }
 
 async function doRevokeSelected() {
-  const dialog = f7.dialog.progress('Revoking tokens...')
+  const dialog = f7.dialog.progress(t('tokens.revoke.progress'))
   let failed = 0
 
   // the list can reload while this runs, so take the selected tokens first
@@ -353,7 +353,7 @@ async function doRevokeSelected() {
 
   dialog.close()
   if (failed > 0) {
-    showToast(`${failed} token(s) could not be revoked`)
+    showToast(t('tokens.revoke.failed', failed))
   } else {
     showToast(t('tokens.revoke.success'))
   }
